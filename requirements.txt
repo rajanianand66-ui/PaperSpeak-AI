@@ -1,0 +1,16 @@
+streamlit
+opencv-python
+numpy
+pillow
+pytesseract
+pymupdf
+pdf2image
+edge-tts
+pyttsx3
+pydub
+langdetect
+pdfplumber
+plotly
+pandas
+python-docx
+reportlab
