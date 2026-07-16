@@ -1,0 +1,44 @@
+"""
+pdf_processor.py
+
+Handles PDF text extraction and scanned PDF detection.
+"""
+
+import fitz  # PyMuPDF
+from pdf2image import convert_from_path
+from PIL import Image
+
+
+class PDFProcessor:
+    """
+    PDF processing class.
+    """
+
+    def extract_text(self, pdf_path: str) -> str:
+        """
+        Extract text directly from a text-based PDF.
+        """
+
+        text = ""
+
+        with fitz.open(pdf_path) as pdf:
+            for page in pdf:
+                text += page.get_text()
+
+        return text.strip()
+
+    def is_scanned(self, pdf_path: str) -> bool:
+        """
+        Returns True if PDF contains no selectable text.
+        """
+
+        text = self.extract_text(pdf_path)
+
+        return len(text) == 0
+
+    def pdf_to_images(self, pdf_path: str):
+        """
+        Convert PDF pages into PIL Images.
+        """
+
+        return convert_from_path(pdf_path, dpi=300)
