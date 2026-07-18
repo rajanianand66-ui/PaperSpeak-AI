@@ -15,6 +15,7 @@ ocr = OCREngine(
 )
 
 pdf_processor = PDFProcessor()
+
 # ------------------------------
 # Page Config
 # ------------------------------
@@ -23,12 +24,16 @@ st.set_page_config(
     layout="wide"
 )
 
+# ------------------------------
+# Header
+# ------------------------------
 st.title("📄 PaperSpeak AI")
 st.caption("Intelligent Multilingual Document Reader & Learning Assistant")
 
 st.markdown("---")
+
 # ------------------------------
-# Upload Image
+# Sidebar
 # ------------------------------
 with st.sidebar:
 
@@ -49,13 +54,13 @@ with st.sidebar:
     st.checkbox("🧠 Flashcards", disabled=True)
 
 # ------------------------------
-# Process Image
+# Process Uploaded File
 # ------------------------------
 if uploaded_file is not None:
 
-    # -------------------------
+    # ==========================
     # IMAGE
-    # -------------------------
+    # ==========================
     if uploaded_file.type.startswith("image"):
 
         image = Image.open(uploaded_file)
@@ -75,13 +80,13 @@ if uploaded_file is not None:
         if st.button("Extract Text"):
 
             with st.spinner("Extracting text..."):
-
                 text = ocr.extract_text(processed)
                 confidence = ocr.get_confidence(processed)
+                reading_time = max(1, len(text.split()) // 200)
 
             st.subheader("📊 OCR Statistics")
 
-            metric1, metric2, metric3 = st.columns(3)
+            metric1, metric2, metric3, metric4 = st.columns(4)
 
             with metric1:
                 st.metric("Words", len(text.split()))
@@ -92,6 +97,9 @@ if uploaded_file is not None:
             with metric3:
                 st.metric("Confidence", f"{confidence}%")
 
+            with metric4:
+                st.metric("Reading Time", f"{reading_time} min")
+
             st.subheader("📄 Extracted Text")
 
             st.text_area(
@@ -101,17 +109,19 @@ if uploaded_file is not None:
                 label_visibility="collapsed"
             )
 
-    # -------------------------
+    # ==========================
     # PDF
-    # -------------------------
+    # ==========================
     elif uploaded_file.type == "application/pdf":
 
         st.success("PDF uploaded successfully!")
 
-        tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".pdf")
+        tmp = tempfile.NamedTemporaryFile(
+            delete=False,
+            suffix=".pdf"
+        )
 
         tmp.write(uploaded_file.read())
-
         tmp.close()
 
         if st.button("Extract PDF Text"):
@@ -120,7 +130,9 @@ if uploaded_file is not None:
 
                 if pdf_processor.is_scanned(tmp.name):
 
-                    st.info("Scanned PDF detected. OCR support coming in the next step.")
+                    st.info(
+                        "Scanned PDF detected. OCR support coming in the next step."
+                    )
 
                 else:
 
@@ -133,3 +145,9 @@ if uploaded_file is not None:
                         text,
                         height=400
                     )
+
+# ------------------------------
+# Footer
+# ------------------------------
+st.markdown("---")
+st.caption("© 2026 PaperSpeak AI | Built with ❤️ using Streamlit")
