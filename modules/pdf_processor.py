@@ -41,4 +41,30 @@ class PDFProcessor:
         Convert PDF pages into PIL Images.
         """
 
-        return convert_from_path(pdf_path, dpi=300)
+        return convert_from_path(
+            pdf_path,
+            dpi=300,
+            poppler_path=r"C:\Rajani\poppler-26.02.0\Library\bin"
+        )
+
+    def extract_scanned_text(self, pdf_path, processor, ocr):
+        """
+        Extract text from a scanned PDF using OCR.
+        """
+
+        pages = self.pdf_to_images(pdf_path)
+
+        extracted_text = ""
+
+        for page_number, page in enumerate(pages, start=1):
+
+            # Preprocess image
+            processed = processor.preprocess(page)
+
+            # OCR
+            text = ocr.extract_text(processed)
+
+            extracted_text += f"\n\n===== Page {page_number} =====\n\n"
+            extracted_text += text
+
+        return extracted_text.strip()

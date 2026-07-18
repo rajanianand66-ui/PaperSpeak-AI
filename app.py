@@ -130,8 +130,20 @@ if uploaded_file is not None:
 
                 if pdf_processor.is_scanned(tmp.name):
 
-                    st.info(
-                        "Scanned PDF detected. OCR support coming in the next step."
+                    st.info("Scanned PDF detected. Running OCR...")
+
+                    text = pdf_processor.extract_scanned_text(
+                        tmp.name,
+                        processor,
+                        ocr
+                    )
+
+                    st.success("Scanned PDF processed successfully!")
+
+                    st.text_area(
+                        "Extracted Text",
+                        text,
+                        height=400
                     )
 
                 else:
