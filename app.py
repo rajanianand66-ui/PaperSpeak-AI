@@ -24,15 +24,29 @@ st.set_page_config(
 )
 
 st.title("📄 PaperSpeak AI")
-st.write("Upload an image to test OCR.")
+st.caption("Intelligent Multilingual Document Reader & Learning Assistant")
 
+st.markdown("---")
 # ------------------------------
 # Upload Image
 # ------------------------------
-uploaded_file = st.file_uploader(
-    "Upload Image or PDF",
-    type=["jpg", "jpeg", "png", "pdf"]
-)
+with st.sidebar:
+
+    st.header("📂 Upload")
+
+    uploaded_file = st.file_uploader(
+        "Choose an Image or PDF",
+        type=["jpg", "jpeg", "png", "pdf"]
+    )
+
+    st.markdown("---")
+
+    st.subheader("🚀 Upcoming Features")
+
+    st.checkbox("🔊 Text to Speech", disabled=True)
+    st.checkbox("🤖 AI Summary", disabled=True)
+    st.checkbox("🌍 Translation", disabled=True)
+    st.checkbox("🧠 Flashcards", disabled=True)
 
 # ------------------------------
 # Process Image
@@ -65,18 +79,27 @@ if uploaded_file is not None:
                 text = ocr.extract_text(processed)
                 confidence = ocr.get_confidence(processed)
 
-            col1, col2, col3 = st.columns(3)
+            st.subheader("📊 OCR Statistics")
 
-            with col1:
+            metric1, metric2, metric3 = st.columns(3)
+
+            with metric1:
                 st.metric("Words", len(text.split()))
 
-            with col2:
+            with metric2:
                 st.metric("Characters", len(text))
 
-            with col3:
-                st.metric("OCR Confidence", f"{confidence}%")
+            with metric3:
+                st.metric("Confidence", f"{confidence}%")
 
-            st.text_area("OCR Result", text, height=300)
+            st.subheader("📄 Extracted Text")
+
+            st.text_area(
+                "",
+                text,
+                height=300,
+                label_visibility="collapsed"
+            )
 
     # -------------------------
     # PDF
