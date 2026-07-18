@@ -4,15 +4,15 @@ from modules.pdf_processor import PDFProcessor
 import tempfile
 from modules.image_processor import ImageProcessor
 from modules.ocr_engine import OCREngine
-
+from config import TESSERACT_PATH
+from config import POPPLER_PATH, PDF_DPI
+from config import APP_TITLE, APP_SUBTITLE
 # ------------------------------
 # Initialize
 # ------------------------------
 processor = ImageProcessor()
 
-ocr = OCREngine(
-    r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-)
+ocr = OCREngine(TESSERACT_PATH)
 
 pdf_processor = PDFProcessor()
 
@@ -161,5 +161,5 @@ if uploaded_file is not None:
 # ------------------------------
 # Footer
 # ------------------------------
-st.markdown("---")
-st.caption("© 2026 PaperSpeak AI | Built with ❤️ using Streamlit")
+st.title(APP_TITLE)
+st.caption(APP_SUBTITLE)

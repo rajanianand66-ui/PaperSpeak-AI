@@ -1,9 +1,26 @@
+# Virtual Environment
 venv/
+
+# Python cache
 __pycache__/
 *.pyc
 
+# Environment variables
+.env
+
+# Generated folders
 temp/
 audio/
 exports/
+logs/
 
-.env
+# Streamlit cache
+.streamlit/
+
+# IDE files
+.vscode/
+.idea/
+
+# Operating System files
+.DS_Store
+Thumbs.db

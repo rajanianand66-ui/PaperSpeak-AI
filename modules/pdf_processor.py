@@ -7,7 +7,7 @@ Handles PDF text extraction and scanned PDF detection.
 import fitz  # PyMuPDF
 from pdf2image import convert_from_path
 from PIL import Image
-
+from config import POPPLER_PATH, PDF_DPI
 
 class PDFProcessor:
     """
@@ -43,8 +43,8 @@ class PDFProcessor:
 
         return convert_from_path(
             pdf_path,
-            dpi=300,
-            poppler_path=r"C:\Rajani\poppler-26.02.0\Library\bin"
+            dpi=PDF_DPI,
+            poppler_path=POPPLER_PATH
         )
 
     def extract_scanned_text(self, pdf_path, processor, ocr):
