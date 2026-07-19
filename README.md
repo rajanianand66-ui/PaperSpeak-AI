@@ -1,6 +1,5 @@
 # 📄 PaperSpeak AI
 
-<<<<<<< HEAD
 PaperSpeak AI is an intelligent multilingual OCR application built with Python and Streamlit. It extracts text from images and PDFs, supports scanned document OCR, and is designed to evolve into an AI-powered document learning assistant.
 
 ## Features
@@ -14,7 +13,6 @@ PaperSpeak AI is an intelligent multilingual OCR application built with Python a
 🚧 Translation (Coming Soon)
 
 ## Tech Stack
-=======
 PaperSpeak AI is an AI-powered multilingual OCR application built with Python and Streamlit. It extracts text from images and PDF documents, supports scanned PDF OCR, and is designed to evolve into an intelligent document learning assistant.
 
 ---
@@ -41,7 +39,6 @@ PaperSpeak AI is an AI-powered multilingual OCR application built with Python an
 
 ## 🛠️ Tech Stack
 
->>>>>>> 9585e72 (Add professional project readme)
 - Python
 - Streamlit
 - OpenCV
