@@ -5,11 +5,13 @@ import tempfile
 from modules.image_processor import ImageProcessor
 from modules.ocr_engine import OCREngine
 from config import TESSERACT_PATH
-from config import POPPLER_PATH, PDF_DPI
 from config import APP_TITLE, APP_SUBTITLE
+from modules.tts_engine import TTSEngine
 # ------------------------------
 # Initialize
 # ------------------------------
+tts = TTSEngine()
+
 processor = ImageProcessor()
 
 ocr = OCREngine(TESSERACT_PATH)
@@ -24,6 +26,11 @@ st.set_page_config(
     layout="wide"
 )
 
+if "extracted_text" not in st.session_state:
+    st.session_state.extracted_text = ""
+
+if "confidence" not in st.session_state:
+    st.session_state.confidence = 0
 # ------------------------------
 # Header
 # ------------------------------
@@ -48,7 +55,7 @@ with st.sidebar:
 
     st.subheader("🚀 Upcoming Features")
 
-    st.checkbox("🔊 Text to Speech", disabled=True)
+    st.checkbox("🔊 Text to Speech", value=True, disabled=True)
     st.checkbox("🤖 AI Summary", disabled=True)
     st.checkbox("🌍 Translation", disabled=True)
     st.checkbox("🧠 Flashcards", disabled=True)
@@ -71,18 +78,29 @@ if uploaded_file is not None:
 
         with col1:
             st.subheader("Original Image")
-            st.image(image, use_container_width=True)
+            st.image(image, width="stretch")
 
         with col2:
             st.subheader("Processed Image")
-            st.image(processed, clamp=True, use_container_width=True)
+            st.image(processed, clamp=True, width="stretch")
 
+        # -----------------------------
+        # Extract Text
+        # -----------------------------
         if st.button("Extract Text"):
 
             with st.spinner("Extracting text..."):
-                text = ocr.extract_text(processed)
-                confidence = ocr.get_confidence(processed)
-                reading_time = max(1, len(text.split()) // 200)
+                st.session_state.extracted_text = ocr.extract_text(processed)
+                st.session_state.confidence = ocr.get_confidence(processed)
+
+        # -----------------------------
+        # Display Results
+        # -----------------------------
+        if st.session_state.extracted_text:
+
+            text = st.session_state.extracted_text
+            confidence = st.session_state.confidence
+            reading_time = max(1, len(text.split()) // 200)
 
             st.subheader("📊 OCR Statistics")
 
@@ -109,6 +127,34 @@ if uploaded_file is not None:
                 label_visibility="collapsed"
             )
 
+            language = st.selectbox(
+                "Select Speech Language",
+                ["English", "Kannada"],
+                key="image_language"
+            )
+
+            if st.button("🔊 Generate Speech", key="image_tts"):
+
+                with st.spinner("Generating speech..."):
+
+                    audio_file = tts.text_to_speech(
+                        st.session_state.extracted_text,
+                        language
+                    )
+
+                st.success("Speech generated successfully!")
+
+                st.audio(audio_file)
+
+                with open(audio_file, "rb") as f:
+                    st.download_button(
+                        "⬇ Download MP3",
+                        f,
+                        file_name="paperspeak_audio.mp3",
+                        mime="audio/mpeg"
+                    )
+            
+
     # ==========================
     # PDF
     # ==========================
@@ -124,42 +170,81 @@ if uploaded_file is not None:
         tmp.write(uploaded_file.read())
         tmp.close()
 
+        # -------------------------
+        # Extract PDF Text
+        # -------------------------
         if st.button("Extract PDF Text"):
 
             with st.spinner("Processing PDF..."):
 
+                # Check if PDF is scanned
                 if pdf_processor.is_scanned(tmp.name):
 
                     st.info("Scanned PDF detected. Running OCR...")
 
-                    text = pdf_processor.extract_scanned_text(
-                        tmp.name,
-                        processor,
-                        ocr
+                    st.session_state.extracted_text = (
+                        pdf_processor.extract_scanned_text(
+                            tmp.name,
+                            processor,
+                            ocr
+                        )
                     )
 
                     st.success("Scanned PDF processed successfully!")
 
-                    st.text_area(
-                        "Extracted Text",
-                        text,
-                        height=400
-                    )
-
                 else:
 
-                    text = pdf_processor.extract_text(tmp.name)
+                    st.session_state.extracted_text = (
+                        pdf_processor.extract_text(tmp.name)
+                    )
 
                     st.success("Text PDF detected.")
 
-                    st.text_area(
-                        "Extracted Text",
-                        text,
-                        height=400
+        # -------------------------
+        # Display Extracted Text
+        # -------------------------
+        if st.session_state.extracted_text:
+
+            st.text_area(
+                "Extracted Text",
+                st.session_state.extracted_text,
+                height=400
+            )
+
+            # -------------------------
+            # Text to Speech
+            # -------------------------
+            language = st.selectbox(
+                "Select Speech Language",
+                ["English", "Kannada"],
+                key="pdf_language"
+            )
+
+            if st.button("🔊 Generate Speech", key="pdf_tts"):
+
+                with st.spinner("Generating speech..."):
+
+                    audio_file = tts.text_to_speech(
+                        st.session_state.extracted_text,
+                        language
+                    )
+
+                st.success("Speech generated successfully!")
+
+                st.audio(audio_file)
+
+                with open(audio_file, "rb") as f:
+
+                    st.download_button(
+                        "⬇ Download MP3",
+                        f,
+                        file_name="paperspeak_audio.mp3",
+                        mime="audio/mpeg"
                     )
 
 # ------------------------------
 # Footer
 # ------------------------------
-st.title(APP_TITLE)
-st.caption(APP_SUBTITLE)
+st.markdown("---")
+st.caption("© 2026 PaperSpeak AI | Developed by Rajani Anand")
+
